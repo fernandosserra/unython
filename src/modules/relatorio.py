@@ -40,7 +40,7 @@ class RelatorioService:
 
     def gerar_detalhe_agendamentos_pendentes(self) -> List[Dict[str, Any]]:
         """
-        Busca todos os agendamentos com status 'Agendado' e junta com o nome da Pessoa e Facilitador.
+        Busca os agendamentos pendentes legados e atuais com os nomes associados.
         """
         query = """
         SELECT 
@@ -57,7 +57,7 @@ class RelatorioService:
         LEFT JOIN
             facilitadores u ON a.id_facilitador = u.id
         WHERE
-            a.status = 'Agendado'
+            a.status IN ('Agendado', 'Aguardando')
         ORDER BY 
             a.data_hora;
         """
