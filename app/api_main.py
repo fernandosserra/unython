@@ -14,6 +14,10 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import uvicorn
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 # Importa a infraestrutura do back-end
 from src.utils.database_manager import DatabaseManager
@@ -39,7 +43,6 @@ from app.routers import (
     doacoes,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = BASE_DIR / "frontend-web" / "dist"
 
 
@@ -160,7 +163,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Unython - Gestão API",
     description="API REST para gerenciamento de ONGs e Fluxo de Eventos.",
-    version="1.0.0",
+    version="0.1.0-beta.1",
     lifespan=lifespan,
 )
 

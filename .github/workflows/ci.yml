@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: unython_test
+          POSTGRES_USER: unython_test
+          POSTGRES_PASSWORD: unython_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unython_test -d unython_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql://unython_test:unython_test@localhost:5432/unython_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-lock.txt
+      - name: Apply test database migrations
+        run: alembic upgrade head
+      - name: Run Python tests
+        run: python -m pytest -q unit_tests tests
+      - name: Install frontend dependencies
+        working-directory: frontend-web
+        run: npm ci
+      - name: Run frontend tests
+        run: node --test frontend-web/tests/filaAtendimento.test.ts frontend-web/tests/permissions.test.ts
+      - name: Build frontend
+        working-directory: frontend-web
+        run: npm run build
+
+  publish-field-test:
+    if: github.ref == 'refs/tags/v0.1.0-beta.1'
+    needs: validate
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build installable release archive
+        run: python scripts/build_release.py 0.1.0-beta.1
+      - name: Publish GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $releaseArgs = @(
+            $env:GITHUB_REF_NAME
+            "release-artifacts/unython-0.1.0-beta.1.zip"
+            "--verify-tag"
+            "--prerelease"
+            "--title"
+            "Unython v0.1.0-beta.1 - piloto de campo"
+            "--notes-file"
+            "docs/release-notes-v0.1.0-beta.1.md"
+          )
+          gh release create @releaseArgs

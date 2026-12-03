@@ -86,14 +86,47 @@ A seção Doações registra receitas com data, valor e dados opcionais do doado
 
 ## 🚀 Como Executar
 
-### 1. Modo Padrão Recomendado (API + SPA React Embutida)
-Sobe o servidor FastAPI que atende a API e entrega a SPA React pronta em uma única porta:
+### Instalação para piloto
+
+O arquivo ZIP de release já inclui a SPA compilada e não precisa de Node.js/npm na máquina de instalação. São necessários Python 3.11+ e PostgreSQL 14+ acessível pela máquina. Para publicar a aplicação fora de `localhost`, configure um proxy HTTPS confiável antes de usar dados reais.
+
+1. Extraia o ZIP e, no PowerShell, configure a conexão PostgreSQL:
+   ```powershell
+   Copy-Item config\secrets.toml.example config\secrets.toml
+   notepad config\secrets.toml
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+   Em `secrets.toml`, informe host, porta, banco, usuário e senha reais. Não mantenha `replace-me-before-install`. O `.env` guarda `APP_ENV=production`, `JWT_SECRET_KEY`, `CORS_ORIGINS` (origens HTTPS reais) e `BOOTSTRAP_ADMIN_PASSWORD`; gere a chave uma única vez com `python -c "import secrets; print(secrets.token_urlsafe(48))"` e mantenha o arquivo fora do Git. A senha inicial do administrador deve ter pelo menos 12 caracteres.
+
+   O usuário PostgreSQL precisa ser proprietário do banco e ter permissão para criar tabelas. Para que `scripts/init_db.py` crie o banco automaticamente, ele também precisa de `CREATEDB`. Caso contrário, crie previamente a role e o banco como administrador PostgreSQL, atribuindo a propriedade à role configurada. No `psql`, por exemplo:
+   ```sql
+   CREATE ROLE unython_app WITH LOGIN;
+   \password unython_app
+   CREATE DATABASE unython OWNER unython_app;
+   ```
+2. Instale as dependências do backend e crie/atualize o schema:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+   .\.venv\Scripts\python.exe scripts\init_db.py
+   ```
+   O script cria o banco quando permitido e aplica `alembic upgrade head`. Em instalações existentes, faça backup antes de atualizar.
+3. Inicie sem autoreload:
+   ```powershell
+   .\.venv\Scripts\python.exe app\main.py --no-reload
+   ```
+   O primeiro acesso usa `admin@unython.local` e exige a troca da senha. Depois da criação da conta, remova `BOOTSTRAP_ADMIN_PASSWORD` de `.env`. Proteja os arquivos `.env` e `config/secrets.toml`; não os envie por e-mail nem os adicione ao Git.
+
+### Desenvolvimento local
+
+O servidor integrado também pode ser iniciado em modo de desenvolvimento:
 ```bash
 python app/main.py
 ```
 Acesse no navegador: **`http://127.0.0.1:8000/`**
 
-### 2. Modo Desenvolvimento com Hot-Reload da SPA (Vite)
+### Desenvolvimento com Hot-Reload da SPA (Vite)
 Sobe a API no backend (porta 8000) e o Vite com Hot Module Reload no frontend (porta 3000):
 ```bash
 python app/main.py --spa-dev
@@ -116,13 +149,19 @@ As operações críticas registram auditoria transacional em `audit_logs`; cada 
 
 ## 📦 Compilando a SPA (Build Frontend)
 
-Caso faça alterações no código de `frontend-web/`:
+O ZIP de release já inclui `frontend-web/dist/`. Ao executar a partir de um clone Git ou depois de alterar o frontend:
 ```bash
 cd frontend-web
-npm install
+npm ci
 npm run build
 ```
 O build compilado em `dist/` é instantaneamente reconhecido pelo FastAPI.
+
+Para criar um ZIP de release, a partir da raiz do repositório (Node.js/npm são necessários apenas nesta etapa de build):
+```powershell
+python scripts\build_release.py 0.1.0-beta.1
+```
+O pacote é gravado em `release-artifacts/`, inclui o build da SPA e não inclui o banco local `data/unython.db` nem arquivos ignorados de configuração. O usuário final precisa de Python e PostgreSQL, mas não de Node.js/npm.
 
 A SPA é instalável como PWA: em produção, sirva-a por HTTPS (ou `localhost`) e use a opção **Instalar aplicativo** do navegador. O Service Worker precacheia apenas arquivos estáticos do build; requisições `/api` não são armazenadas em cache.
 

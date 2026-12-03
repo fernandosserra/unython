@@ -12,10 +12,14 @@ config/credentials.json
 config/token.json
 config/secrets.toml
 config/secrets.local.toml
+/.env
+/.env.*
+!/.env.example
 
 # 3. ARTEFATOS DE DADOS E CACHE
 /data/*.db
 /data/*.sqlite
+/release-artifacts/
 __pycache__/
 **/__pycache__/
 .pytest_cache/
