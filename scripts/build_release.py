@@ -29,7 +29,20 @@ def repository_files() -> list[str]:
         check=True,
         stdout=subprocess.PIPE,
     )
-    files = [path for path in result.stdout.decode().split("\0") if path]
+    deleted_result = subprocess.run(
+        ["git", "ls-files", "--deleted", "-z"],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+    )
+    deleted_files = {
+        path for path in deleted_result.stdout.decode().split("\0") if path
+    }
+    files = [
+        path
+        for path in result.stdout.decode().split("\0")
+        if path and path not in deleted_files
+    ]
     included_forbidden = {
         path
         for path in files
@@ -95,11 +108,11 @@ def create_archive(version: str) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", help="Release version, for example 0.1.0-beta.1")
+    parser.add_argument("version", help="Release version, for example 0.1.0-beta.2")
     args = parser.parse_args()
 
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?", args.version):
-        parser.error("version must look like 0.1.0-beta.1 (without a leading v)")
+        parser.error("version must look like 0.1.0-beta.2 (without a leading v)")
 
     try:
         output = create_archive(args.version)

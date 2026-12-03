@@ -38,6 +38,58 @@ class AgendamentoService:
         )
         return self.db.execute_query(query, params, commit=True)
 
+    def buscar_agendamentos(
+        self,
+        id_pessoa: Optional[int] = None,
+        status: Optional[str] = None,
+        id_evento: Optional[int] = None,
+    ) -> List[Agendamento]:
+        """Busca agendamentos aplicando apenas os filtros informados."""
+        query = """
+            SELECT id, id_pessoa, tipo_servico, id_evento, id_facilitador,
+                   id_atividade, data_hora, status, compareceu, numero_senha,
+                   preferencial, ordem_chegada, observacoes
+            FROM agendamentos
+        """
+        filters = []
+        params = []
+        if id_pessoa is not None:
+            filters.append("id_pessoa = %s")
+            params.append(id_pessoa)
+        if status is not None:
+            filters.append("status = %s")
+            params.append(status)
+        if id_evento is not None:
+            filters.append("id_evento = %s")
+            params.append(id_evento)
+        if filters:
+            query += " WHERE " + " AND ".join(filters)
+        query += " ORDER BY id ASC"
+
+        _, rows = self.db.execute_query(
+            query,
+            tuple(params) if params else None,
+            fetch_all=True,
+        )
+        return [
+            Agendamento(
+                id=row[0],
+                id_pessoa=row[1],
+                tipo_servico=row[2],
+                id_evento=row[3],
+                id_facilitador=row[4],
+                id_atividade=row[5],
+                data_hora=row[6],
+                status=row[7],
+                compareceu=row[8],
+                numero_senha=row[9],
+                preferencial=row[10],
+                ordem_chegada=row[11],
+                observacoes=row[12],
+            )
+            for row in rows
+        ]
+
     def registrar_acolhimento(
         self,
         id_evento: int,

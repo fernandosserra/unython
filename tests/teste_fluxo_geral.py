@@ -106,7 +106,7 @@ def test_agendamento_fluxo_inicial(db_manager, seed_basico):
     )
     ag_srv.registrar_agendamento(agendamento)
 
-    pendentes = ag_srv.buscar_agendamentos(status="Agendado")
+    pendentes = ag_srv.buscar_agendamentos(status="Aguardando")
     assert pendentes, "Agendamento não foi salvo."
 
     relatorio = relatorio_srv.gerar_detalhe_agendamentos_pendentes()

@@ -163,7 +163,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Unython - Gestão API",
     description="API REST para gerenciamento de ONGs e Fluxo de Eventos.",
-    version="0.1.0-beta.1",
+    version="0.1.0-beta.2",
     lifespan=lifespan,
 )
 

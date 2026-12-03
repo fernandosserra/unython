@@ -70,3 +70,5 @@ def test_release_manifest_excludes_local_database_and_secrets():
     assert "data/unython.db" not in files
     assert "config/secrets.toml" not in files
     assert "frontend-web/package-lock.json" in files
+    assert "docs/release-notes-v0.1.0-beta.1.md" not in files
+    assert "docs/release-notes-v0.1.0-beta.2.md" in files

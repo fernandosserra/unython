@@ -1,4 +1,4 @@
-# Exact tested Python dependency set for the v0.1.0-beta.1 field release.
+# Exact tested Python dependency set for the v0.1.0-beta.2 field release.
 alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0

@@ -159,7 +159,7 @@ O build compilado em `dist/` é instantaneamente reconhecido pelo FastAPI.
 
 Para criar um ZIP de release, a partir da raiz do repositório (Node.js/npm são necessários apenas nesta etapa de build):
 ```powershell
-python scripts\build_release.py 0.1.0-beta.1
+python scripts\build_release.py 0.1.0-beta.2
 ```
 O pacote é gravado em `release-artifacts/`, inclui o build da SPA e não inclui o banco local `data/unython.db` nem arquivos ignorados de configuração. O usuário final precisa de Python e PostgreSQL, mas não de Node.js/npm.
 
